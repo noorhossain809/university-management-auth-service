@@ -56,8 +56,26 @@ const createAdmin = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getOneFromDB = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const result = await UserService.getOneFromDB(id);
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'user retrieve successfully!',
+    data: result,
+    meta: {
+      page: 0,
+      limit: 0,
+      total: 0,
+    },
+  });
+});
+
 export const UserController = {
   createStudent,
   createFaculty,
   createAdmin,
+  getOneFromDB,
 };

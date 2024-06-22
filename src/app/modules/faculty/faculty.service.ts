@@ -2,12 +2,16 @@ import mongoose, { SortOrder } from 'mongoose';
 import { PaginationHelper } from '../../../helper/paginationHelper';
 import { IGenericResponse } from '../../../interface/common';
 import { IPaginationOptions } from '../../../interface/paginations';
-import { facultySearchableFields } from './faculty.constant';
+import {
+  EVENT_FACULTY_UPDATED,
+  facultySearchableFields,
+} from './faculty.constant';
 import { IFaculty, IFacultyFilters } from './faculty.interface';
 import { Faculty } from './faculty.model';
 import ApiError from '../../../errors/ApiError';
 import { StatusCodes } from 'http-status-codes';
 import { User } from '../user/user.model';
+import { RedisClient } from '../../../shared/redis';
 
 const getAllFaculty = async (
   filters: IFacultyFilters,
@@ -66,7 +70,7 @@ const getAllFaculty = async (
 };
 
 const getSingleFaculty = async (id: string): Promise<IFaculty | null> => {
-  const result = await Faculty.findById(id)
+  const result = await Faculty.findOne({ id })
     .populate('academicDepartment')
     .populate('academicFaculty');
 
@@ -77,7 +81,7 @@ const updateFaculty = async (
   id: string,
   payload: Partial<IFaculty>
 ): Promise<IFaculty | null> => {
-  const isExist = await Faculty.findById(id);
+  const isExist = await Faculty.findOne({ id });
 
   if (!isExist) {
     throw new ApiError(StatusCodes.NOT_FOUND, 'Faculty not found !');
@@ -93,9 +97,15 @@ const updateFaculty = async (
     });
   }
 
-  const result = await Faculty.findByIdAndUpdate(id, updatedFacultyData, {
+  const result = await Faculty.findOneAndUpdate({ id }, updatedFacultyData, {
     new: true,
-  });
+  })
+    .populate('academicFaculty')
+    .populate('academicDepartment');
+
+  if (result) {
+    await RedisClient.publish(EVENT_FACULTY_UPDATED, JSON.stringify(result));
+  }
   return result;
 };
 

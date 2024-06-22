@@ -2,7 +2,7 @@ import express from 'express';
 import { UserRoute } from '../modules/user/user.route';
 import { AcademicSemesterRoute } from '../modules/academicSemester/academicSemester.route';
 import { AcademicFacultyRouter } from '../modules/academicFaculty/academicFaculty.route';
-import { AcademicDepartmentRouter } from '../modules/academicDepartment/academicFaculty.route';
+import { AcademicDepartmentRouter } from '../modules/academicDepartment/academicDepartment.route';
 import { StudentRoute } from '../modules/student/student.route';
 import { FacultyRoute } from '../modules/faculty/faculty.routes';
 import { ManagementDepartmentRoutes } from '../modules/managementDepartment/managementDepartment.route';
@@ -20,11 +20,11 @@ const moduleRoutes = [
     route: AcademicSemesterRoute,
   },
   {
-    path: '/academic-faculty',
+    path: '/academic-faculties',
     route: AcademicFacultyRouter,
   },
   {
-    path: '/academic-department',
+    path: '/academic-departments',
     route: AcademicDepartmentRouter,
   },
   {
@@ -36,7 +36,7 @@ const moduleRoutes = [
     route: StudentRoute,
   },
   {
-    path: '/facultys',
+    path: '/faculties',
     route: FacultyRoute,
   },
   {

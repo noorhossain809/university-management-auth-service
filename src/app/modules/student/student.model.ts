@@ -59,7 +59,6 @@ export const studentSchema = new Schema<IStudent, StudentModel>(
       required: true,
     },
     guardian: {
-      required: true,
       type: {
         fatherName: {
           type: String,
@@ -92,7 +91,6 @@ export const studentSchema = new Schema<IStudent, StudentModel>(
       },
     },
     localGuardian: {
-      required: true,
       type: {
         name: {
           type: String,

@@ -30,7 +30,7 @@ const createAcademicFaculty = catchAsync(
 
 const getAcademicFaculty = catchAsync(async (req: Request, res: Response) => {
   //console.log(req.headers.authorization);
-  const filters = pick(req.query, ['searchTerm', 'title']);
+  const filters = pick(req.query, ['searchTerm', 'title', 'syncId']);
   const paginationOptions = pick(req.query, paginationFields);
   const result = await AcademicFacultyService.getAcademicFaculty(
     filters,

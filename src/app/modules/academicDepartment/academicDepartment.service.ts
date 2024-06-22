@@ -2,9 +2,13 @@ import { SortOrder } from 'mongoose';
 import { PaginationHelper } from '../../../helper/paginationHelper';
 import { IAcademicFilters, IGenericResponse } from '../../../interface/common';
 import { IPaginationOptions } from '../../../interface/paginations';
-import { IAcademicDepartment } from './academicDepartment.interface';
+import {
+  IAcademicDepartment,
+  IAcademicDepartmentEvent,
+} from './academicDepartment.interface';
 import { AcademicDepartment } from './academicDepartment.model';
 import { academicDepartmentSearchableField } from './academicDepartment.constant';
+import { AcademicFaculty } from '../academicFaculty/academicFaculty.model';
 
 const createAcademicDepartment = async (payload: IAcademicDepartment) => {
   const result = (await AcademicDepartment.create(payload)).populate(
@@ -97,10 +101,42 @@ const deleteAcademicDepartment = async (
   return result;
 };
 
+const createDepartmentFromEvent = async (e: IAcademicDepartmentEvent) => {
+  const academicFaculty = await AcademicFaculty.findOne({
+    syncId: e.academicFacultyId,
+  });
+  await AcademicDepartment.create({
+    title: e.title,
+    academicFaculty: academicFaculty?._id,
+    syncId: e.id,
+  });
+};
+
+const updateOneIntoDBFromEvent = async (e: IAcademicDepartmentEvent) => {
+  const academicFaculty = await AcademicFaculty.findOne({
+    syncId: e.academicFacultyId,
+  });
+  await AcademicDepartment.findOneAndUpdate(
+    { syncId: e.id },
+    {
+      $set: {
+        title: e.title,
+        academicFaculty: academicFaculty?._id,
+      },
+    }
+  );
+};
+const deleteOneIntoDBFromEvent = async (syncId: string) => {
+  await AcademicDepartment.findOneAndDelete({ syncId });
+};
+
 export const AcademicDepartmentService = {
   createAcademicDepartment,
   getAcademicDepartment,
   singleAcademicDepartment,
   updateAcademicDepartment,
   deleteAcademicDepartment,
+  createDepartmentFromEvent,
+  updateOneIntoDBFromEvent,
+  deleteOneIntoDBFromEvent,
 };

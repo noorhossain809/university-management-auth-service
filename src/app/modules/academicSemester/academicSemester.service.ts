@@ -4,7 +4,10 @@ import { PaginationHelper } from '../../../helper/paginationHelper';
 import { IAcademicFilters, IGenericResponse } from '../../../interface/common';
 import { IPaginationOptions } from '../../../interface/paginations';
 import { academicSemesterTitleCodeMapper } from './academicSemester.constant';
-import { IAcademicSemester } from './academicSemester.interface';
+import {
+  IAcademicSemester,
+  IAcademicSemesterEvent,
+} from './academicSemester.interface';
 import { AcademicSemester } from './academicSemester.model';
 import { StatusCodes } from 'http-status-codes';
 import { object } from 'zod';
@@ -131,10 +134,48 @@ const deleteSemester = async (
   return result;
 };
 
+const createSemesterFromEvent = async (
+  e: IAcademicSemesterEvent
+): Promise<void> => {
+  await AcademicSemester.create({
+    title: e.title,
+    year: e.year,
+    code: e.code,
+    startMonth: e.startMonth,
+    endMonth: e.endMonth,
+    syncId: e.id,
+  });
+};
+const updateSemesterFromEvent = async (
+  e: IAcademicSemesterEvent
+): Promise<void> => {
+  await AcademicSemester.findOneAndUpdate(
+    { syncId: e.id },
+    {
+      $set: {
+        title: e.title,
+        year: e.year,
+        code: e.code,
+        startMonth: e.startMonth,
+        endMonth: e.endMonth,
+      },
+    }
+  );
+};
+
+const deleteSemesterFromEvent = async (
+  e: IAcademicSemesterEvent
+): Promise<void> => {
+  await AcademicSemester.deleteOne({ syncId: e.id });
+};
+
 export const AcademicSemesterService = {
   createSemester,
   getAllSemester,
   singleSemester,
   updateSemester,
   deleteSemester,
+  createSemesterFromEvent,
+  updateSemesterFromEvent,
+  deleteSemesterFromEvent,
 };

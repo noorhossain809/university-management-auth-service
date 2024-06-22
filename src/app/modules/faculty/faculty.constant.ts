@@ -15,10 +15,14 @@ export const facultyFilterableFields = [
 ];
 
 export const facultySearchableFields = [
+  'id',
   'email',
   'contactNo',
+  'bloodGroup',
   'emergencyContactNo',
   'name.firstName',
   'name.lastName',
   'name.middleName',
 ];
+
+export const EVENT_FACULTY_UPDATED = 'faculty.updated';

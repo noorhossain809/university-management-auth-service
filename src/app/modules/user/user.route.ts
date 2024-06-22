@@ -6,6 +6,7 @@ import auth from '../../../middleweres/auth';
 import { ENUM_USER_ROLE } from '../../../enums/user';
 const router = express.Router();
 
+router.get('/:id', UserController.getOneFromDB);
 router.post(
   '/create-student',
   validateRequest(UserValidation.createStudentZodSchema),
@@ -15,14 +16,17 @@ router.post(
 router.post(
   '/create-faculty',
   validateRequest(UserValidation.createFacultyZodSchema),
-  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
+  auth(
+    ENUM_USER_ROLE.SUPER_ADMIN,
+    ENUM_USER_ROLE.ADMIN,
+    ENUM_USER_ROLE.FACULTY
+  ),
   UserController.createFaculty
 );
 router.post(
   '/create-admins',
   validateRequest(UserValidation.createAdminZodSchema),
-  auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
-  UserController.createFaculty
+  UserController.createAdmin
 );
 
 export const UserRoute = router;

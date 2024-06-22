@@ -51,43 +51,47 @@ const createStudentZodSchema = z.object({
       academicFaculty: z.string({
         required_error: 'Academic faculty is required',
       }),
-      guardian: z.object({
-        fatherName: z.string({
-          required_error: 'Father name is required',
-        }),
-        fatherOccupation: z.string({
-          required_error: 'Father occupation is required',
-        }),
-        fatherContactNo: z.string({
-          required_error: 'Father contact number is required',
-        }),
-        motherName: z.string({
-          required_error: 'Mother name is required',
-        }),
-        motherOccupation: z.string({
-          required_error: 'Mother occupation is required',
-        }),
-        motherContactNo: z.string({
-          required_error: 'Mother contact number is required',
-        }),
-        address: z.string({
-          required_error: 'Guardian address is required',
-        }),
-      }),
-      localGuardian: z.object({
-        name: z.string({
-          required_error: 'Local guardian name is required',
-        }),
-        occupation: z.string({
-          required_error: 'Local guardian occupation is required',
-        }),
-        contactNo: z.string({
-          required_error: 'Local guardian contact number is required',
-        }),
-        address: z.string({
-          required_error: 'Local guardian address is required',
-        }),
-      }),
+      guardian: z
+        .object({
+          fatherName: z.string({
+            required_error: 'Father name is required',
+          }),
+          fatherOccupation: z.string({
+            required_error: 'Father occupation is required',
+          }),
+          fatherContactNo: z.string({
+            required_error: 'Father contact number is required',
+          }),
+          motherName: z.string({
+            required_error: 'Mother name is required',
+          }),
+          motherOccupation: z.string({
+            required_error: 'Mother occupation is required',
+          }),
+          motherContactNo: z.string({
+            required_error: 'Mother contact number is required',
+          }),
+          address: z.string({
+            required_error: 'Guardian address is required',
+          }),
+        })
+        .optional(),
+      localGuardian: z
+        .object({
+          name: z.string({
+            required_error: 'Local guardian name is required',
+          }),
+          occupation: z.string({
+            required_error: 'Local guardian occupation is required',
+          }),
+          contactNo: z.string({
+            required_error: 'Local guardian contact number is required',
+          }),
+          address: z.string({
+            required_error: 'Local guardian address is required',
+          }),
+        })
+        .optional(),
       profileImage: z.string().optional(),
     }),
   }),
@@ -130,12 +134,20 @@ const createFacultyZodSchema = z.object({
       permanentAddress: z.string({
         required_error: 'Permanent address is required',
       }),
-      academicDepartment: z.string({
-        required_error: 'Academic department is required',
+      designation: z.string({
+        required_error: 'Designation is required',
       }),
-      academicFaculty: z.string({
-        required_error: 'Academic faculty is required',
-      }),
+      academicDepartment: z
+        .string({
+          required_error: 'Academic department is required',
+        })
+        .optional(),
+      academicFaculty: z
+        .string({
+          required_error: 'Academic faculty is required',
+        })
+        .optional(),
+      profileImage: z.string().optional(),
     }),
   }),
 });

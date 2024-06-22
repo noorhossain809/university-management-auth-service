@@ -7,7 +7,7 @@ import { StatusCodes } from 'http-status-codes';
 import { generatedFacultyId } from './app/modules/user/user.utils';
 import cookieParser from 'cookie-parser';
 
-app.use(cors());
+app.use(cors({ credentials: true }));
 
 // parser
 app.use(express.json());

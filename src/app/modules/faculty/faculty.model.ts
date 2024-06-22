@@ -4,6 +4,11 @@ import { bloodGroup, designation, gender } from './faculty.constant';
 
 const facultySchema = new Schema<IFaculty, FacultyModel>(
   {
+    id: {
+      type: String,
+      required: true,
+      unique: true,
+    },
     name: {
       firstName: {
         type: String,
@@ -63,6 +68,9 @@ const facultySchema = new Schema<IFaculty, FacultyModel>(
     academicFaculty: {
       type: Schema.Types.ObjectId,
       ref: 'AcademicFaculty',
+    },
+    profileImage: {
+      type: String,
     },
   },
   {

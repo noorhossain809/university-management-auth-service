@@ -3,7 +3,10 @@ import { PaginationHelper } from '../../../helper/paginationHelper';
 import { IAcademicFilters, IGenericResponse } from '../../../interface/common';
 import { IPaginationOptions } from '../../../interface/paginations';
 import { academicFacultySearchableField } from './academicFaculty.constant';
-import { IAcademicFaculty } from './academicFaculty.interface';
+import {
+  IAcademicFaculty,
+  IAcademicFacultyEvent,
+} from './academicFaculty.interface';
 import { AcademicFaculty } from './academicFaculty.model';
 
 const createAcademicFaculty = async (payload: IAcademicFaculty) => {
@@ -88,10 +91,34 @@ const deleteAcademicFaculty = async (
   return result;
 };
 
+const insertIntoDBfromEvent = async (
+  e: IAcademicFacultyEvent
+): Promise<void> => {
+  await AcademicFaculty.create({
+    title: e.title,
+    syncId: e.id,
+  });
+};
+const updateOneIntoDBFromEvent = async (
+  e: IAcademicFacultyEvent
+): Promise<void> => {
+  await AcademicFaculty.findOneAndUpdate(
+    { syncId: e.id },
+    { $set: { title: e.title } }
+  );
+};
+
+const deleteOneIntoDBFromEvent = async (syncId: string): Promise<void> => {
+  await AcademicFaculty.findOneAndDelete({ syncId });
+};
+
 export const AcademicFacultyService = {
   createAcademicFaculty,
   getAcademicFaculty,
   singleAcademicFaculty,
   updateAcademicFaculty,
   deleteAcademicFaculty,
+  insertIntoDBfromEvent,
+  updateOneIntoDBFromEvent,
+  deleteOneIntoDBFromEvent,
 };

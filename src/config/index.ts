@@ -17,4 +17,11 @@ export default {
     refresh_secret: process.env.JWT_REFRESH_SECRET,
     refresh_secret_in: process.env.JWT_REFRESH_EXPIRES_IN,
   },
+  redis: {
+    url: process.env.REDIS_URL,
+    expires_in: process.env.REDIS_TOKEN_EXPIRES_IN,
+  },
+  reset_link: process.env.RESET_PASS_LINK,
+  email: process.env.EMAIL,
+  pass: process.env.PASSWORD,
 };

@@ -11,6 +11,11 @@ import jwt, { JwtPayload, Secret } from 'jsonwebtoken';
 import { jwtHelpers } from '../../../helper/jwtHelpers';
 import config from '../../../config';
 import bcrypt from 'bcrypt';
+import { ENUM_USER_ROLE } from '../../../enums/user';
+import { Admin } from '../admin/admin.model';
+import { Faculty } from '../faculty/faculty.model';
+import { Student } from '../student/student.model';
+import { sendEmail } from './sendResetMail';
 
 const loginUser = async (payload: ILoginUser): Promise<ILoginUserResponse> => {
   const { id, password } = payload;
@@ -68,6 +73,7 @@ const refreshToken = async (token: string): Promise<IRefreshResponseToken> => {
     throw new ApiError(StatusCodes.FORBIDDEN, 'Invalid Refresh Token');
   }
   const { userId, role } = verifiedToken;
+  console.log('verified token', verifiedToken);
   // checking deleted user refresh token
   const isExistUser = await User.isExistUser(userId);
   if (!isExistUser) {
@@ -77,8 +83,8 @@ const refreshToken = async (token: string): Promise<IRefreshResponseToken> => {
   // Generate new token
   const newAccessToken = jwtHelpers.createToken(
     { id: isExistUser.id, role: isExistUser.role },
-    config.jwt.refresh_secret as Secret,
-    config.jwt.refresh_secret_in as string
+    config.jwt.secret as Secret,
+    config.jwt.expires_in as string
   );
   return {
     accessToken: newAccessToken,
@@ -135,8 +141,81 @@ const changePassword = async (
   isExistUser.save();
 };
 
+const forgotPass = async (payload: { id: string }) => {
+  const user = await User.findOne({ id: payload.id }, { id: 1, role: 1 });
+  if (!user) {
+    throw new ApiError(StatusCodes.BAD_REQUEST, 'User does not exist!!!');
+  }
+
+  let profile = null;
+  if (user.role === ENUM_USER_ROLE.ADMIN) {
+    profile = await Admin.findOne({ id: user.id });
+  } else if (user.role === ENUM_USER_ROLE.FACULTY) {
+    profile = await Faculty.findOne({ id: user.id });
+  } else if (user.role === ENUM_USER_ROLE.STUDENT) {
+    profile = await Student.findOne({ id: user.id });
+  }
+
+  if (!profile) {
+    throw new ApiError(StatusCodes.BAD_REQUEST, 'Profile not found');
+  }
+  if (!profile.email) {
+    throw new ApiError(StatusCodes.BAD_REQUEST, 'Email not found');
+  }
+
+  const passResetToken = await jwtHelpers.createForgotPassToken(
+    { id: user.id },
+    config.jwt.secret as string,
+    '50m'
+  );
+
+  const resetLink: string =
+    config.reset_link + `id=${user.id}&token=${passResetToken}`;
+
+  sendEmail(
+    profile.email,
+    `
+  <div>
+  <p>Hi, ${profile.name.firstName} ${profile.name.lastName}</p>
+  <p>Your password reset link: <a href=${resetLink}>Click here</a></p>
+  <p>Thank you</p>
+  </div>
+ `
+  );
+  return passResetToken;
+};
+
+const resetPassword = async (
+  payload: { id: string; newPassword: string },
+  token: string
+) => {
+  const { id, newPassword } = payload;
+  const user = await User.findOne({ id: id }, { id: 1 });
+
+  if (!user) {
+    throw new ApiError(StatusCodes.NOT_FOUND, 'User does not exist!');
+  }
+
+  const isVerified = await jwtHelpers.verifyToken(
+    token,
+    config.jwt.secret as string
+  );
+  if (!isVerified) {
+    throw new ApiError(StatusCodes.UNAUTHORIZED, 'Token verification failed!');
+  }
+
+  const password = await bcrypt.hash(
+    newPassword,
+    Number(config.default_salt_rounds)
+  );
+
+  await User.updateOne({ id }, { password });
+};
+
 export const AuthService = {
   loginUser,
   refreshToken,
   changePassword,
+  forgotPass,
+  resetPassword,
 };

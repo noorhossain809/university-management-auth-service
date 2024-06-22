@@ -20,6 +20,7 @@ export type IFaculty = {
   designation: 'Professor' | 'Lecturer';
   academicDepartment: Types.ObjectId | IAcademicDepartment;
   academicFaculty: Types.ObjectId | IAcademicFaculty;
+  profileImage?: string;
 };
 
 export type FacultyModel = Model<IFaculty>;

@@ -18,6 +18,12 @@ import { IAdmin } from '../admin/admin.interface';
 import { Admin } from '../admin/admin.model';
 import { JwtPayload } from 'jsonwebtoken';
 import { IChangePassword } from '../auth/auth.interface';
+import { RedisClient } from '../../../shared/redis';
+import {
+  EVENT_ADMIN_CREATED,
+  EVENT_FACULTY_CREATED,
+  EVENT_STUDENT_CREATED,
+} from './user.constatnt';
 
 const createStudent = async (
   student: IStudent,
@@ -85,10 +91,21 @@ const createStudent = async (
     });
   }
 
+  if (newUserAllData) {
+    await RedisClient.publish(
+      EVENT_STUDENT_CREATED,
+      JSON.stringify(newUserAllData.student)
+    );
+  }
+  console.log(newUserAllData);
+
   return newUserAllData;
 };
 
-const createFaculty = async (faculty: IFaculty, user: IUser) => {
+const createFaculty = async (
+  faculty: IFaculty,
+  user: IUser
+): Promise<IUser | null> => {
   // set password
   if (!user.password) {
     user.password = config.default_faculty_pass as string;
@@ -142,6 +159,13 @@ const createFaculty = async (faculty: IFaculty, user: IUser) => {
       ],
     });
   }
+
+  if (newUserAllData) {
+    await RedisClient.publish(
+      EVENT_FACULTY_CREATED,
+      JSON.stringify(newUserAllData.faculty)
+    );
+  }
   return newUserAllData;
 };
 const createAdmin = async (admin: IAdmin, user: IUser) => {
@@ -169,7 +193,7 @@ const createAdmin = async (admin: IAdmin, user: IUser) => {
       throw new ApiError(StatusCodes.BAD_REQUEST, 'Failed to admin create');
     }
 
-    //set faculty -->  _id into user.faculty
+    //set admin -->  _id into user.admin
     user.admin = newAdmin[0]._id;
 
     const newUser = await User.create([user], { session });
@@ -197,72 +221,29 @@ const createAdmin = async (admin: IAdmin, user: IUser) => {
       ],
     });
   }
+
+  if (newUserAllData) {
+    await RedisClient.publish(
+      EVENT_ADMIN_CREATED,
+      JSON.stringify(newUserAllData.admin)
+    );
+  }
+
   return newUserAllData;
 };
 
-// const createAdmin = async (
-//   admin: IAdmin,
-//   user: IUser
-// ): Promise<IUser | null> => {
-//   // default password
-//   if (!user.password) {
-//     user.password = config.default_admin_pass as string;
-//   }
-//   // set role
-//   user.role = 'admin';
-
-//   // generate faculty id
-//   let newUserAllData = null;
-//   const session = await mongoose.startSession();
-//   try {
-//     session.startTransaction();
-
-//     const id = await generatedAdminId();
-//     user.id = id;
-//     admin.id = id;
-
-//     const newAdmin = await Admin.create([admin], { session });
-
-//     if (!newAdmin.length) {
-//       throw new ApiError(StatusCodes.BAD_REQUEST, 'Failed to create Admin ');
-//     }
-
-//     user.admin = newAdmin[0]._id;
-
-//     const newUser = await User.create([user], { session });
-
-//     if (!newUser.length) {
-//       throw new ApiError(
-//         StatusCodes.BAD_REQUEST,
-//         'Failed to create user admin'
-//       );
-//     }
-//     newUserAllData = newUser[0];
-
-//     await session.commitTransaction();
-//     await session.endSession();
-//   } catch (error) {
-//     await session.abortTransaction();
-//     await session.endSession();
-//     throw error;
-//   }
-
-//   if (newUserAllData) {
-//     newUserAllData = await User.findOne({ id: newUserAllData.id }).populate({
-//       path: 'admin',
-//       populate: [
-//         {
-//           path: 'managementDepartment',
-//         },
-//       ],
-//     });
-//   }
-
-//   return newUserAllData;
-// };
+const getOneFromDB = async (id: any) => {
+  const result = await User.findOne({ id }).populate([
+    { path: 'admin' },
+    { path: 'student' },
+    { path: 'faculty' },
+  ]);
+  return result;
+};
 
 export const UserService = {
   createStudent,
   createFaculty,
   createAdmin,
+  getOneFromDB,
 };

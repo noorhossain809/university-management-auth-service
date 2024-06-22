@@ -6,15 +6,16 @@ import auth from '../../../middleweres/auth';
 import { ENUM_USER_ROLE } from '../../../enums/user';
 const router = express.Router();
 
+router.get('/', AcademicDepartmentController.getAcademicDepartment);
+router.get('/:id', AcademicDepartmentController.singleAcademicDepartment);
 router
   .post(
-    '/create-department',
+    '/',
     validateRequest(AcademicDepartmentValidation.createDepartmentZodSchema),
     auth(ENUM_USER_ROLE.SUPER_ADMIN, ENUM_USER_ROLE.ADMIN),
     AcademicDepartmentController.createAcademicDepartment
   )
-  .get('/', AcademicDepartmentController.getAcademicDepartment)
-  .get('/:id', AcademicDepartmentController.singleAcademicDepartment)
+
   .patch(
     '/:id',
     validateRequest(AcademicDepartmentValidation.updateDepartmentZodSchema),

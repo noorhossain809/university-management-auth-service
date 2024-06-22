@@ -1,3 +1,7 @@
-export const academicFacultyFilterableField = ['searchTerm', 'title'];
+export const academicFacultyFilterableField = ['searchTerm', 'title', 'syncId'];
 
 export const academicFacultySearchableField = ['title'];
+
+export const EVENT_ACADEMIC_FACULTY_CREATED = 'academic-faculty.created';
+export const EVENT_ACADEMIC_FACULTY_UPDATED = 'academic-faculty.updated';
+export const EVENT_ACADEMIC_FACULTY_DELETED = 'academic-faculty.deleted';

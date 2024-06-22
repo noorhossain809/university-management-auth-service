@@ -41,7 +41,13 @@ const getAllSemester = catchAsync(async (req: Request, res: Response) => {
   //   sortOrder: req.query.sortOrder,
   // };
 
-  const filters = pick(req.query, ['searchTerm', 'title', 'code', 'year']);
+  const filters = pick(req.query, [
+    'searchTerm',
+    'title',
+    'code',
+    'year',
+    'syncId',
+  ]);
 
   const paginationOptions = pick(req.query, paginationFields);
   console.log(paginationOptions);

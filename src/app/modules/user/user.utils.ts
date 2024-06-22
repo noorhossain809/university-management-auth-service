@@ -65,13 +65,13 @@ export const generatedFacultyId = async (): Promise<string> => {
 // };
 
 export const findLastAdminId = async (): Promise<string | undefined> => {
-  const lastFaculty = await User.findOne({ role: 'admin' }, { id: 1, _id: 0 })
+  const lastAdmin = await User.findOne({ role: 'admin' }, { id: 1, _id: 0 })
     .sort({
       createdAt: -1,
     })
     .lean();
 
-  return lastFaculty?.id ? lastFaculty.id.substring(2) : undefined;
+  return lastAdmin?.id ? lastAdmin.id.substring(2) : undefined;
 };
 
 export const generateAdminId = async (): Promise<string> => {
